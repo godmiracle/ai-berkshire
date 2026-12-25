@@ -5,6 +5,9 @@ description: Codex-only writing and layout overlay for AI Berkshire investment r
 
 # Investment Memo Craft
 
+> **本 fork 的输出约定（所有客户端）**：个人研究、底稿、草稿及未明确公开的定稿与素材默认写入 `localReports/`；优先读取 `localReports/` 的已有基线，找不到才读已公开的 `reports/`。只有用户明确指定公开发布的最终版本才复制至 `reports/`；公开样本/引用链接保留。`origin` 是公开 fork，`localReports/` 不是隐私隔离；不自动提交、推送、上传、发布或刷新公开索引。
+
+
 ## Purpose
 
 Turn investment research into a decision-ready Codex research report. Keep the data discipline of the underlying research skill, but make the output easier for an investor to use: concrete business mechanics, sharp inverse thinking, explicit opportunity cost, action thresholds, and calm Markdown typography.

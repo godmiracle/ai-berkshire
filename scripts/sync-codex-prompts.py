@@ -51,6 +51,9 @@ def prompt_for(source: Path) -> str:
         f"Use the installed AI Berkshire Codex skill `{name}` for this request.\n\n"
         f"If the skill is not already loaded, read and follow "
         f"`~/ai-berkshire/codex-skills/{name}/SKILL.md`.\n\n"
+        "Default research output to `localReports/`; read local baselines first. "
+        "Only explicitly authorized public final material goes to `reports/`. "
+        "Never auto-commit, push, upload or refresh public indices; origin is public.\n\n"
         "User arguments:\n"
         "$ARGUMENTS\n"
     )

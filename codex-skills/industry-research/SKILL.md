@@ -9,11 +9,16 @@ This skill is generated from `skills/industry-research.md` so Claude Code and Co
 
 - Treat `$ARGUMENTS` as the user's request in the current Codex thread.
 - When the source mentions Claude-only surfaces such as Task, Agent, WebSearch, Bash, Read, or Write, use the closest Codex capability available in this session: subagents when available, web search when needed, shell commands for local tools, and normal file edits for workspace files.
+- If the source uses Claude Code team orchestration (TeamCreate, TaskCreate, TaskUpdate, SendMessage, TeamDelete) and this client has no equivalent, run each role as an independent parallel subagent (or sequentially if subagents are unavailable), collect each role's full report directly, and skip team creation, messaging, shutdown and cleanup steps. Keep every role's research requirements unchanged.
 - Use shared project tools from `tools/` in this repository. Prefer running commands from the repository root with paths like `python3 tools/financial_rigor.py ...`; if the current thread starts outside the repo, locate the actual checkout path first instead of assuming a fixed home-directory path.
 - Before starting research, run the `date` command to confirm today's date; treat it as the baseline for "latest" data and state the data cutoff date in the report header. Never assume the current date from training data.
+- In this fork, default personal research and drafts to `localReports/`; read local baselines first, use `reports/` only for explicitly authorized public release or published sources. Never auto-commit, push, upload or refresh a public index. The origin is public; the directory is not a privacy boundary.
 - Preserve the research quality rules from `AGENTS.md`: cross-check financial data, use exact arithmetic tools for valuation/math, and clearly label uncertainty and source gaps.
 
 # 行业投资研究：产业链全景扫描 + 四大师个股分析框架
+
+> **本 fork 的输出约定（所有客户端）**：个人研究、底稿、草稿及未明确公开的定稿与素材默认写入 `localReports/`；优先读取 `localReports/` 的已有基线，找不到才读已公开的 `reports/`。只有用户明确指定公开发布的最终版本才复制至 `reports/`；公开样本/引用链接保留。`origin` 是公开 fork，`localReports/` 不是隐私隔离；不自动提交、推送、上传、发布或刷新公开索引。
+
 
 对 $ARGUMENTS 行业进行系统化产业链投资研究。
 

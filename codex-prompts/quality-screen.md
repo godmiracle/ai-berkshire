@@ -7,5 +7,7 @@ Use the installed AI Berkshire Codex skill `quality-screen` for this request.
 
 If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/quality-screen/SKILL.md`.
 
+Default research output to `localReports/`; read local baselines first. Only explicitly authorized public final material goes to `reports/`. Never auto-commit, push, upload or refresh public indices; origin is public.
+
 User arguments:
 $ARGUMENTS

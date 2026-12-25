@@ -1,4 +1,6 @@
-日本語 | [English](README_EN.md) | [中文](README.md)
+日本語 | [English](README_EN.md) | [中文](README.md) | [Italiano](README_IT.md)
+
+> **Fork note:** personal research and drafts go to `localReports/`; check local baselines first. Only explicitly authorized public final reports go to `reports/`. This fork is public; do not automatically push research.
 
 > 日本語版はコミュニティによりメンテナンスされています。内容が最新でない場合は、中文版・英語版を正としてください。
 
@@ -10,9 +12,13 @@
 >
 > AIでリサーチの深度と効率を再定義する。
 
+> 📖 **閲覧サイト：** [xbtlin.github.io/ai-berkshire](https://xbtlin.github.io/ai-berkshire/) — 完成版レポート（中国語）を企業・テーマ・日付別に整理。PC・スマホで読みやすい形式です。
+
 **AI Berkshire** は、Claude CodeおよびCodexに対応した投資リサーチSkillのコレクションです。バフェット・マンガー・段永平（ダン・ヨンピン）・李録（リ・ルー）という4人のバリュー投資の巨人の方法論を体系化し、AIエージェントによりプロフェッショナル水準のリサーチを提供します。
 
-1人 + Claude Code / Codex = 投資リサーチチーム丸ごと。
+**1人 + AIエージェント = 投資リサーチチーム丸ごと。**
+
+*[@xbtlin](https://github.com/xbtlin) が個人で立ち上げ、メンテナンスしています。*
 
 [実績](#実績) · [なぜAIに直接聞いてはいけないのか](#なぜaiに直接聞いてはいけないのか) · [Skill一覧](#skill一覧20スキル) · [クイックスタート](#クイックスタート) · [レポート](#実際のリサーチレポート) · [設計思想](#設計思想)
 
@@ -191,6 +197,7 @@ AIに直接聞けばコンテキストウィンドウは1つです。4つの並�
 | [`/industry-funnel`](skills/industry-funnel.md) | 業界ファネルスクリーニング | 全市場 → 粗選り≤10社 → 最終選定3社、深掘り分析付き |
 | [`/quality-screen`](skills/quality-screen.md) | クオリティスクリーン（7つの厳格指標） | 一流でない企業を素早く排除；個別銘柄 / 業界 / 指数 / テーマのバッチスクリーニングに対応 |
 | [`/bottleneck-hunter`](skills/bottleneck-hunter.md) | サプライチェーンボトルネックハンター | 大きなトレンドから物理的なサプライチェーンのボトルネックと裁定機会を探す |
+| [`/era-alpha`](skills/era-alpha.md) | 時代アルファキャッチャー | 時代級の高成長トレンドの中核アルファを識別し、成長の持続性を検証し、エントリーと撤退の規律を提示 |
 | [`/investment-checklist`](skills/investment-checklist.md) | バフェット購入前チェックリスト | 6つのゲート、10分で深掘りする価値があるかを判断 |
 
 ### 📈 ポートフォリオ管理
@@ -271,7 +278,7 @@ Claude CodeユーザーでmacOS / Linuxの場合：
 
 ```bash
 # リポジトリをクローン
-git clone https://github.com/xbtlin/ai-berkshire.git
+git clone https://github.com/godmiracle/ai-berkshire.git
 
 # skillをClaude Codeグローバルコマンドディレクトリにコピー
 cd ai-berkshire
@@ -281,7 +288,7 @@ cd ai-berkshire
 Claude CodeユーザーでWindows PowerShell / コマンドプロンプトの場合：
 
 ```bat
-git clone https://github.com/xbtlin/ai-berkshire.git
+git clone https://github.com/godmiracle/ai-berkshire.git
 cd ai-berkshire
 .\scripts\install-claude-commands.bat
 ```
@@ -290,7 +297,7 @@ CodexユーザーでmacOS / Linuxの場合：
 
 ```bash
 # リポジトリをクローン
-git clone https://github.com/xbtlin/ai-berkshire.git
+git clone https://github.com/godmiracle/ai-berkshire.git
 
 # Codex skillsを生成して ~/.codex/skills にインストール
 cd ai-berkshire
@@ -304,7 +311,7 @@ cd ai-berkshire
 CodexユーザーでWindows PowerShell / コマンドプロンプトの場合：
 
 ```bat
-git clone https://github.com/xbtlin/ai-berkshire.git
+git clone https://github.com/godmiracle/ai-berkshire.git
 cd ai-berkshire
 .\scripts\install-codex-skills.bat
 

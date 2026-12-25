@@ -1,5 +1,8 @@
 # Income Investment: Durable and Opportunistic Distribution Analysis
 
+> **本 fork 的输出约定（所有客户端）**：个人研究、底稿、草稿及未明确公开的定稿与素材默认写入 `localReports/`；优先读取 `localReports/` 的已有基线，找不到才读已公开的 `reports/`。只有用户明确指定公开发布的最终版本才复制至 `reports/`；公开样本/引用链接保留。`origin` 是公开 fork，`localReports/` 不是隐私隔离；不自动提交、推送、上传、发布或刷新公开索引。
+
+
 Analyze `$ARGUMENTS` to answer:
 
 > Can this company produce sufficiently durable and attractive distributable income to justify a portfolio role, either as a long-term income conviction or as an opportunistic yield position?

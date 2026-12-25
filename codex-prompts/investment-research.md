@@ -7,5 +7,7 @@ Use the installed AI Berkshire Codex skill `investment-research` for this reques
 
 If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/investment-research/SKILL.md`.
 
+Default research output to `localReports/`; read local baselines first. Only explicitly authorized public final material goes to `reports/`. Never auto-commit, push, upload or refresh public indices; origin is public.
+
 User arguments:
 $ARGUMENTS

@@ -9,11 +9,16 @@ This skill is generated from `skills/deep-company-series.md` so Claude Code and 
 
 - Treat `$ARGUMENTS` as the user's request in the current Codex thread.
 - When the source mentions Claude-only surfaces such as Task, Agent, WebSearch, Bash, Read, or Write, use the closest Codex capability available in this session: subagents when available, web search when needed, shell commands for local tools, and normal file edits for workspace files.
+- If the source uses Claude Code team orchestration (TeamCreate, TaskCreate, TaskUpdate, SendMessage, TeamDelete) and this client has no equivalent, run each role as an independent parallel subagent (or sequentially if subagents are unavailable), collect each role's full report directly, and skip team creation, messaging, shutdown and cleanup steps. Keep every role's research requirements unchanged.
 - Use shared project tools from `tools/` in this repository. Prefer running commands from the repository root with paths like `python3 tools/financial_rigor.py ...`; if the current thread starts outside the repo, locate the actual checkout path first instead of assuming a fixed home-directory path.
 - Before starting research, run the `date` command to confirm today's date; treat it as the baseline for "latest" data and state the data cutoff date in the report header. Never assume the current date from training data.
+- In this fork, default personal research and drafts to `localReports/`; read local baselines first, use `reports/` only for explicitly authorized public release or published sources. Never auto-commit, push, upload or refresh a public index. The origin is public; the directory is not a privacy boundary.
 - Preserve the research quality rules from `AGENTS.md`: cross-check financial data, use exact arithmetic tools for valuation/math, and clearly label uncertainty and source gaps.
 
 # 看懂XX公司（深度公司系列）：3-8 篇长文拆一家公司
+
+> **本 fork 的输出约定（所有客户端）**：个人研究、底稿、草稿及未明确公开的定稿与素材默认写入 `localReports/`；优先读取 `localReports/` 的已有基线，找不到才读已公开的 `reports/`。只有用户明确指定公开发布的最终版本才复制至 `reports/`；公开样本/引用链接保留。`origin` 是公开 fork，`localReports/` 不是隐私隔离；不自动提交、推送、上传、发布或刷新公开索引。
+
 
 为 $ARGUMENTS 撰写一个《看懂XX》深度长文系列（3-8 篇，按公司复杂度定，见"篇数适配"），发布在公众号/视频号等公开渠道。**核心 IP 不是"会写"，而是"会改"——99% 的财经文章在违反本 skill 的事实核查标准**。
 
@@ -173,7 +178,7 @@ This skill is generated from `skills/deep-company-series.md` so Claude Code and 
 - **目录冲突规则**：若 `localReports/{公司名}/《看懂{公司名}》/` 已存在（旧版系列），不覆盖、不混放——新系列写入带日期后缀的新文件夹 `localReports/{公司名}/《看懂{公司名}》-{YYYYMMDD}/`，旧文件夹原样保留
 - 不立即推 GitHub——等用户审阅
 - 用户提修订意见后修改
-- 用户明确要求公开发布后，再将定稿复制到对应的 `reports/{公司名}/` 路径并推送
+- 用户明确要求公开发布后，才将定稿复制到对应的 `reports/{公司名}/` 路径；推送另需用户明确授权
 
 ### 阶段 3：跨篇一致性扫描（全部篇目写完后）
 
@@ -190,7 +195,7 @@ This skill is generated from `skills/deep-company-series.md` so Claude Code and 
 grep -r "<本机用户名>\|/Users/\|<个人身份信息>" localReports/ | head
 ```
 
-确认无误后才 `git pull --rebase && git commit && git push`。
+确认无误后仍默认保留个人定稿在 `localReports/`；仅用户明确指定公开发布和推送范围后，复制经审核的指定版本至 `reports/`，按 `docs/git-upstream-sync.md` 检查已提交历史并推送自己的 origin。不得自动推送或改写历史。
 
 ---
 

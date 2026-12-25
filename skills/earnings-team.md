@@ -1,8 +1,13 @@
 # 财报精读团队：四大师并行解读 + 公众号发布
 
+> **本 fork 的输出约定（所有客户端）**：个人研究、底稿、草稿及未明确公开的定稿与素材默认写入 `localReports/`；优先读取 `localReports/` 的已有基线，找不到才读已公开的 `reports/`。只有用户明确指定公开发布的最终版本才复制至 `reports/`；公开样本/引用链接保留。`origin` 是公开 fork，`localReports/` 不是隐私隔离；不自动提交、推送、上传、发布或刷新公开索引。
+
+
 对 $ARGUMENTS 进行团队化财报精读分析。四位大师并行解读财报，编辑润色成文，读者评审把关质量，最终产出可直接发布的公众号文章。
 
-**支持输入格式**：`公司名 季度`，例如：`腾讯 2025Q4`、`PDD 2025年报`、`美团 最新`
+**支持输入格式**：`公司名 季度`，例如：`腾讯 {YYYY}Q{N}`、`PDD {YYYY}年报`、`美团 最新`
+
+**确定"最近一期"**：先运行 `date` 确认当日日期，按 `skills/financial-data.md`「最新财报期数与业绩预告规范」推算最新应已披露的财季；A 股同步检索业绩预告/快报，数据源未更新时标注「数据源尚未更新至 {期数}」。
 
 ## 设计理念
 
@@ -106,10 +111,11 @@
    - 收入、毛利、经营利润、净利润——GAAP和Non-GAAP都要
    - GAAP vs Non-GAAP差异：差了多少、差在哪里、差距扩大还是缩小
    - 关键数据至少两个来源交叉验证
+   - 运行前统一两来源的币种和单位，将 `{值1}`、`{值2}` 替换为实际数值，`{单位}` 替换为对应单位。
 
    ```bash
    python3 tools/financial_rigor.py cross-validate \
-     --metric "revenue" --values {值1} {值2} --sources "来源1" "来源2"
+     --field "revenue" --values '{"来源1": {值1}, "来源2": {值2}}' --unit "{单位}"
    ```
 
 2. **现金流分析（最重要）**
@@ -405,7 +411,8 @@ localReports/{公司名}/
 ├── {公司名}-earnings-{期间}-巴菲特.md     ← 财务质量审计
 ├── {公司名}-earnings-{期间}-芒格.md       ← 竞争格局解读
 ├── {公司名}-earnings-{期间}-李录.md       ← 风险信号分析
-└── {公司名}-earnings-{期间}-读者评审.md   ← 读者评审报告
+├── {公司名}-earnings-{期间}-读者评审.md   ← 读者评审报告
+└── {公司名}-earnings-{期间}.md           ← 个人保留的最终公众号定稿
 
 reports/{公司名}/
 ├── {公司名}-earnings-{期间}.md           ← 最终公众号文章（定稿）
@@ -422,7 +429,7 @@ python3 tools/report_audit.py extract \
 
 python3 tools/report_audit.py verdict \
   --results '<填好的JSON>' \
-  --report {报告文件名}
+  --report localReports/{公司名}/{公司名}-earnings-{期间}.md
 ```
 
 **【准出】** 全部通过 → 可发布；**【打回】** 有不通过 → 修正后重审。

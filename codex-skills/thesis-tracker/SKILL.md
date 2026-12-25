@@ -9,11 +9,16 @@ This skill is generated from `skills/thesis-tracker.md` so Claude Code and Codex
 
 - Treat `$ARGUMENTS` as the user's request in the current Codex thread.
 - When the source mentions Claude-only surfaces such as Task, Agent, WebSearch, Bash, Read, or Write, use the closest Codex capability available in this session: subagents when available, web search when needed, shell commands for local tools, and normal file edits for workspace files.
+- If the source uses Claude Code team orchestration (TeamCreate, TaskCreate, TaskUpdate, SendMessage, TeamDelete) and this client has no equivalent, run each role as an independent parallel subagent (or sequentially if subagents are unavailable), collect each role's full report directly, and skip team creation, messaging, shutdown and cleanup steps. Keep every role's research requirements unchanged.
 - Use shared project tools from `tools/` in this repository. Prefer running commands from the repository root with paths like `python3 tools/financial_rigor.py ...`; if the current thread starts outside the repo, locate the actual checkout path first instead of assuming a fixed home-directory path.
 - Before starting research, run the `date` command to confirm today's date; treat it as the baseline for "latest" data and state the data cutoff date in the report header. Never assume the current date from training data.
+- In this fork, default personal research and drafts to `localReports/`; read local baselines first, use `reports/` only for explicitly authorized public release or published sources. Never auto-commit, push, upload or refresh a public index. The origin is public; the directory is not a privacy boundary.
 - Preserve the research quality rules from `AGENTS.md`: cross-check financial data, use exact arithmetic tools for valuation/math, and clearly label uncertainty and source gaps.
 
 # 投资论文追踪：买入后的纪律系统
+
+> **本 fork 的输出约定（所有客户端）**：个人研究、底稿、草稿及未明确公开的定稿与素材默认写入 `localReports/`；优先读取 `localReports/` 的已有基线，找不到才读已公开的 `reports/`。只有用户明确指定公开发布的最终版本才复制至 `reports/`；公开样本/引用链接保留。`origin` 是公开 fork，`localReports/` 不是隐私隔离；不自动提交、推送、上传、发布或刷新公开索引。
+
 
 对 $ARGUMENTS 执行投资论文追踪检查。
 
@@ -208,7 +213,7 @@ This skill is generated from `skills/thesis-tracker.md` so Claude Code and Codex
 
 ### B7：更新论文文件
 
-将本次检查记录追加到实际使用的论文文件中；新建论文默认写入 `localReports/{公司名}-thesis.md`，明确公开发布后才复制到 `reports/`：
+将本次检查记录追加到 `localReports/` 内对应个人论文；新建默认 `localReports/{公司名}-thesis.md`。如果只有公开基线，先复制该基线到个人路径再追加，不就地改写 `reports/`；明确公开发布后才复制审核后的指定版本到 `reports/`：
 
 | 检查日期 | 健康度 | 核心变化 | 动作建议 |
 |---------|:------:|---------|---------|

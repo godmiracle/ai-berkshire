@@ -1,5 +1,8 @@
 # 巴菲特价值投资买入前 Checklist
 
+> **本 fork 的输出约定（所有客户端）**：个人研究、底稿、草稿及未明确公开的定稿与素材默认写入 `localReports/`；优先读取 `localReports/` 的已有基线，找不到才读已公开的 `reports/`。只有用户明确指定公开发布的最终版本才复制至 `reports/`；公开样本/引用链接保留。`origin` 是公开 fork，`localReports/` 不是隐私隔离；不自动提交、推送、上传、发布或刷新公开索引。
+
+
 对 $ARGUMENTS 执行巴菲特价值投资买入前 Checklist 分析。
 
 **支持输入格式**：单个或多个公司，用逗号/顿号/空格分隔。例如：`腾讯, 茅台, 英伟达` 或 `NVDA AAPL MSFT`
@@ -144,6 +147,9 @@ python3 tools/financial_rigor.py verify-valuation \
 | FCF Yield | | | |
 
 追加检验（**必须通过工具精确计算，禁止心算**）：
+- **三情景参数上下限校验（跑工具前必做）**：
+  1. **上限防画饼（TAM 约束）**：算出乐观增速 × 3 年后的隐含收入，对照「环节 TAM × 公司合理份额上限」；若超过天花板 80%，必须下调乐观增速或压缩乐观退出 PE。
+  2. **下限防漂移（绝对锚定）**：悲观情景必须锚定绝对盈利/现金流故事及同口径历史大底倍数，禁止使用“比当前 PE 低 N 档”等锚定现价的相对表述。
 ```bash
 python3 tools/financial_rigor.py three-scenario \
   --price {股价} --eps {EPS} --shares {股本亿} \
