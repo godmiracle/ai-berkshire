@@ -826,3 +826,13 @@ MIT License
   </picture>
 </a>
 
+
+### 本机批量更新投资研究（可选）
+
+```bash
+python3 scripts/batch-investment-research.py                     # 仅预览，不消耗额度
+python3 scripts/batch-investment-research.py --run --limit 1     # 先执行一项
+python3 scripts/batch-investment-research.py --run --resume <运行ID>
+```
+
+详见 [批量投研及安全续跑](docs/batch-investment-research.md)。所有新报告及运行状态本机保留，不自动提交或公开。

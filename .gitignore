@@ -47,3 +47,6 @@ site/
 
 # 评测原始运行产物（汇总榜单已写入 evals/LEADERBOARD.md）
 evals/runs/
+
+# Local private batch research runtime state (never publish)
+/localReports/.batch-research/
