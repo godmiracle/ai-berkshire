@@ -171,7 +171,9 @@ done
 
 if [[ "$install_skills" == true ]]; then
   git diff --quiet HEAD -- "${installer_paths[@]}" codex-skills skills || die 'Uncommitted skill or installer changes; review before installing.'
-  [[ -z "$(git ls-files --others --exclude-standard -- codex-skills skills scripts/install-codex-skills.py)" ]] || die 'Untracked skill files; review before installing.'
+  while IFS= read -r -d '' file; do
+    [[ "${file##*/}" == ".DS_Store" && -f "$file" && ! -L "$file" ]] || die 'Untracked skill files; review before installing.'
+  done < <(git ls-files -z --others --exclude-standard -- codex-skills skills scripts/install-codex-skills.py)
   args=()
   if [[ -n "$skill_backup_dir" ]]; then args+=(--backup-dir "$skill_backup_dir"); fi
   if ! bash scripts/install-codex-skills.sh ${args[@]+"${args[@]}"}; then

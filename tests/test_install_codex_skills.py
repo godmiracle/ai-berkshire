@@ -75,6 +75,22 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(installer.manifest(snapshot / "alpha"), original)
         self.assertFalse((self.skills / ".ai-berkshire-install.lock").exists())
 
+    def test_finder_cache_excluded_from_source_but_preserved_in_backup(self):
+        (self.source / ".DS_Store").write_bytes(b"root cache")
+        (self.source / "alpha/.DS_Store").write_bytes(b"source cache")
+        (self.skills / "alpha/.DS_Store").write_bytes(b"old cache")
+        self.run_install()
+        snapshot, = self.backup.iterdir()
+        self.assertEqual((snapshot / "alpha/.DS_Store").read_bytes(), b"old cache")
+        self.assertFalse((self.skills / "alpha/.DS_Store").exists())
+        self.assertFalse((self.skills / ".DS_Store").exists())
+
+    def test_finder_cache_symlink_refused(self):
+        (self.source / "alpha/.DS_Store").symlink_to(self.skills / "alpha/SKILL.md")
+        with self.assertRaises(ValueError):
+            self.run_install()
+        self.assertFalse(self.backup.exists())
+
     def test_missing_guard_refused(self):
         (self.source / "beta/SKILL.md").write_text("---\nname: beta\n---\ninvalid")
         with self.assertRaises(ValueError):

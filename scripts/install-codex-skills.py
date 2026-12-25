@@ -36,11 +36,21 @@ def directory(path: Path, *, create: bool = False) -> Path:
     return path
 
 
-def manifest(path: Path) -> dict:
+def is_finder_cache(path: Path) -> bool:
+    if path.name != ".DS_Store":
+        return False
+    if not stat.S_ISREG(path.lstat().st_mode):
+        raise ValueError(f"Finder cache is not an ordinary file: {path}")
+    return True
+
+
+def manifest(path: Path, *, source: bool = False) -> dict:
     result = {}
     def scan(folder: Path):
         for child in sorted(folder.iterdir()):
             mode = child.lstat().st_mode
+            if source and is_finder_cache(child):
+                continue
             key = str(child.relative_to(path))
             if stat.S_ISDIR(mode):
                 result[key] = {"kind": "dir", "mode": stat.S_IMODE(mode)}
@@ -61,10 +71,12 @@ def manifest(path: Path) -> dict:
 def packages(source: Path) -> dict:
     result = {}
     for path in sorted(directory(source).iterdir()):
+        if is_finder_cache(path):
+            continue
         if not NAME.fullmatch(path.name):
             raise ValueError(f"Invalid package name: {path.name}")
         directory(path)
-        tree = manifest(path)
+        tree = manifest(path, source=True)
         if tree.get("SKILL.md", {}).get("kind") != "file":
             raise ValueError(f"Missing ordinary SKILL.md: {path.name}")
         text = (path / "SKILL.md").read_text(encoding="utf-8")
@@ -79,8 +91,11 @@ def packages(source: Path) -> dict:
     return result
 
 
-def checked_copy(source: Path, destination: Path, expected: dict):
-    shutil.copytree(source, destination, symlinks=True)
+def checked_copy(source: Path, destination: Path, expected: dict, *, filter_finder_cache=False):
+    def ignore(folder, names):
+        return [name for name in names if is_finder_cache(Path(folder) / name)]
+    shutil.copytree(source, destination, symlinks=True,
+                    ignore=ignore if filter_finder_cache else None)
     if manifest(destination) != expected:
         raise ValueError(f"Copy verification failed: {destination.name}")
 
@@ -119,7 +134,7 @@ def install(source: Path, home: Path, backups: Path) -> None:
         old = stage / "old"; old.mkdir()
         new = stage / "new"; new.mkdir()
         for name in changed:
-            checked_copy(source / name, new / name, specs[name])
+            checked_copy(source / name, new / name, specs[name], filter_finder_cache=True)
             if name in previous:
                 checked_copy(dest / name, backup / name, previous[name])
         (backup / "manifest.json").write_text(json.dumps(
@@ -179,14 +194,18 @@ def main():
             actual = {f"codex-skills/{n}/{p}" for n, files in tree.items()
                       for p, item in files.items() if item["kind"] == "file"}
             canonical = directory(ROOT / "skills")
-            for path in canonical.glob("*.md"):
+            for path in canonical.iterdir():
+                if is_finder_cache(path):
+                    continue
+                if path.suffix != ".md":
+                    continue
                 if not stat.S_ISREG(path.lstat().st_mode):
                     raise ValueError(f"Invalid canonical skill: {path.name}")
                 actual.add(f"skills/{path.name}")
             tracked = set(subprocess.check_output(
                 ["git", "-C", str(ROOT), "ls-files", "-z", "--", "skills", "codex-skills"]
             ).decode("utf-8").rstrip("\0").split("\0"))
-            tracked = {p for p in tracked if p.startswith("codex-skills/") or (p.startswith("skills/") and p.endswith(".md"))}
+            tracked = {p for p in tracked if p.startswith("codex-skills/") or (p.startswith("skills/") and (p.endswith(".md") or Path(p).name == ".DS_Store"))}
             if actual != tracked:
                 raise ValueError("Skill source contains missing/untracked files; review first")
             return
