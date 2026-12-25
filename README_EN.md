@@ -336,6 +336,8 @@ git clone https://github.com/godmiracle/ai-berkshire.git
 # Generate and install Codex skills to ~/.codex/skills
 cd ai-berkshire
 ./scripts/install-codex-skills.sh
+# Sync upstream, safely update installed Codex skills, then explicitly push your fork:
+./scripts/sync-upstream.sh --push --install-skills
 
 # Optional: install Codex slash prompts to ~/.codex/prompts
 # for a Claude Code-like /investment-research entry point

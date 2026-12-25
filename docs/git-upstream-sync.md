@@ -20,7 +20,9 @@ git remote add upstream https://github.com/xbtlin/ai-berkshire.git
 ```bash
 ./scripts/sync-upstream.sh --fetch-only       # 查看上游引用变化，工作区不动
 ./scripts/sync-upstream.sh --backup-dir /Volumes/T7/Backups/ai-berkshire  # 可选，仓库外本机 bundle
-./scripts/sync-upstream.sh --push             # 明确授权，仅已提交且安全的本地 main 推至 origin
+./scripts/sync-upstream.sh --push             # 仅已提交且安全的本地 main 推至 origin
+./scripts/sync-upstream.sh --push --install-skills   # 同步、备份并更新技能，再推送
+./scripts/sync-upstream.sh --install-skills --skill-backup-dir /Volumes/T7/Backups/CodexSkills
 ```
 
 也可通过 `SYNC_BACKUP_DIR` 指定仓库外恢复目录，通过 `UPSTREAM_REMOTE` / `UPSTREAM_BRANCH` 覆盖上游远程及分支；仍只能从 fork 的 `main` 执行。默认先确认 origin 与 upstream 区分、当前 main 并无进行中的 merge/rebase/cherry-pick/冲突。不会自动强推、修改遥控配置或发布报告。远端分支引用若不能安全快进，停止而不是强制重写。
@@ -33,6 +35,17 @@ git remote add upstream https://github.com/xbtlin/ai-berkshire.git
 4. Merge 上游，成功后对精确 stash OID 执行 `git stash apply --index`，还原原始暂存区和工作区。只在完全成功后移除本次同 OID 对应的 stash 项，专属恢复 ref 仍保留，不动旧 stash。
 5. 若新增/改动 Skill 缺 fork 输出约定或生成产物，保留合并结果并停止，人工审阅其实际输出语义及生成器后再运行本地生成/检查（不自动执行上游更新的程序）。原有工作流和公开案例保留。仅授权公开报告时才更新公开索引。
 6. 默认不 push；显式 `--push` 也只推 HEAD 已提交的 main（绝不是 staged/untracked 或 stash/backup refs），要求 origin/main 是其祖先且无冲突。待推送历史哪怕在后续提交中已撤销，只要涉及新 `localReports/` 就拒绝，避免把个人内容泄露到公开历史。若确需同步指定个人报告，另行审核内容与公开风险、独立确认后操作。不要使用 `git push --mirror`。
+
+## 本机 Codex Skills
+
+默认同步不会修改全局技能。显式 `--install-skills` 在合并及输出规则校验成功后，检查已跟踪的生成产物，更新 `${CODEX_HOME:-$HOME/.codex}/skills`，然后才执行可选 push。上游改变安装器/生成器或同步脚本历史时，先停止人工审阅；不会执行刚获取的未知程序。禁止与 `--fetch-only` 同用。也可单独运行：
+
+```bash
+./scripts/install-codex-skills.sh
+./scripts/install-codex-skills.sh --backup-dir /Volumes/T7/Backups/CodexSkills
+```
+
+仅复制本仓库合法同名技能包；不会触碰其他技能、全局配置、研究脚本或报告，也不会 chmod 工具。默认备份目录为 `CODEX_HOME/skill-backups/`（未设置 CODEX_HOME 时为 `~/.codex/skill-backups/`）；可用 `CODEX_SKILL_BACKUP_DIR` 或独立参数改变，绝不能放在仓库或 skills 内。被替换的原包及文件 SHA256、权限、目录结构写入私有批次备份，新增包单独列出。相同内容及权限跳过。普通失败回滚，安装失败不 push；若进程被强制中断，保留锁/暂存目录和备份，人工确认后恢复，不自动删除旧包。仅恢复备份中指定同名目录（根据 manifest 核对），不要覆盖其他技能。重新启动 Codex 生效。
 
 ## 遇到冲突时
 
@@ -47,6 +60,7 @@ git remote add upstream https://github.com/xbtlin/ai-berkshire.git
 ```bash
 bash -n scripts/sync-upstream.sh
 python3 -B tests/test_sync_upstream.py -v
+python3 -B tests/test_install_codex_skills.py -v
 python3 scripts/sync-codex-skills.py --check
 python3 scripts/sync-codex-prompts.py --check
 ```

@@ -10,19 +10,23 @@ die() { printf '错误：%s\n' "$*" >&2; exit 1; }
 info() { printf '%s\n' "$*"; }
 usage() {
   cat <<'USAGE'
-使用：./scripts/sync-upstream.sh [--fetch-only | --push] [--backup-dir PATH]
+使用：./scripts/sync-upstream.sh [--fetch-only | --push] [--backup-dir PATH] [--install-skills] [--skill-backup-dir PATH]
 默认 fetch + merge upstream/main，保护本地变更，不 push。
 --fetch-only：仅更新远程跟踪引用，不动工作区。
 --push：成功且无冲突后，仅推送当前已提交的 main 历史至自己的 origin；
         拒绝将新 localReports 历史推到公开 origin，不提交未提交文件。
+--install-skills：同步成功且校验通过后更新本机 Codex Skills（先备份，后推送）。
+--skill-backup-dir PATH：技能私有备份目录，与 Git bundle 分开。
 --backup-dir PATH：额外生成仅本机、权限私有的恢复 bundle（目录须在仓库外）。
 USAGE
 }
 
-push=false; fetch_only=false; backup_dir="${SYNC_BACKUP_DIR:-}"
+push=false; fetch_only=false; install_skills=false; skill_backup_dir=""; backup_dir="${SYNC_BACKUP_DIR:-}"
 while (($#)); do
   case "$1" in
     --push) push=true; shift ;;
+    --install-skills) install_skills=true; shift ;;
+    --skill-backup-dir) (($# >= 2)) || die "--skill-backup-dir requires a directory"; skill_backup_dir="$2"; shift 2 ;;
     --fetch-only) fetch_only=true; shift ;;
     --backup-dir) (($# >= 2)) || die '--backup-dir 需要目录'; backup_dir="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
@@ -30,6 +34,16 @@ while (($#)); do
   esac
 done
 [[ "$push" == false || "$fetch_only" == false ]] || die '--push 与 --fetch-only 不能同时使用。'
+[[ "$install_skills" == false || "$fetch_only" == false ]] || die '--install-skills cannot be combined with --fetch-only'
+[[ -z "$skill_backup_dir" || "$install_skills" == true ]] || die '--skill-backup-dir requires --install-skills'
+installer_paths=(scripts/install-codex-skills.sh scripts/install-codex-skills.py scripts/sync-codex-skills.py scripts/sync-codex-prompts.py scripts/sync-upstream.sh)
+if [[ "$install_skills" == true ]]; then
+  git diff --quiet HEAD -- "${installer_paths[@]}" || die 'Local installer or generator modified; review before running.'
+  for file in "${installer_paths[@]}"; do
+    git ls-files --error-unmatch "$file" >/dev/null 2>&1 || die "Installer file not tracked: $file"
+    [[ -f "$file" && ! -L "$file" ]] || die "Installer file is not ordinary: $file"
+  done
+fi
 if [[ -n "$backup_dir" ]]; then
   backup_dir="$(python3 -c 'import pathlib,sys; print(pathlib.Path(sys.argv[1]).expanduser().resolve())' "$backup_dir")"
   [[ "$backup_dir" != "$ROOT" && "$backup_dir" != "$ROOT/"* ]] || die '备份目录必须在仓库外。'
@@ -70,6 +84,9 @@ fi
 if ! git merge-base --is-ancestor "$incoming" HEAD; then
   if ! git diff --quiet "$base" "$incoming" -- .github/workflows; then
     die '上游修改工作流，须人工审阅确保本 fork 仍仅手动 Actions；未合并。'
+  fi
+  if [[ -n "$(git rev-list --max-count=1 "$base..$incoming" -- "${installer_paths[@]}")" ]]; then
+    die 'Incoming installer or generator history changed; manual review required before merge/install.'
   fi
   stamp="$(date -u +%Y%m%dT%H%M%SZ)-$$"
   backup_ref="refs/backup/sync-upstream/$stamp/main"
@@ -151,6 +168,16 @@ for source in skills/*.md; do
     die "已合并但 Skill ${name} 缺少 fork 输出规则或同步产物；请审阅源文件及生成器后本地重新生成，未推送。"
   fi
 done
+
+if [[ "$install_skills" == true ]]; then
+  git diff --quiet HEAD -- "${installer_paths[@]}" codex-skills skills || die 'Uncommitted skill or installer changes; review before installing.'
+  [[ -z "$(git ls-files --others --exclude-standard -- codex-skills skills scripts/install-codex-skills.py)" ]] || die 'Untracked skill files; review before installing.'
+  args=()
+  if [[ -n "$skill_backup_dir" ]]; then args+=(--backup-dir "$skill_backup_dir"); fi
+  if ! bash scripts/install-codex-skills.sh ${args[@]+"${args[@]}"}; then
+    die 'Skill installation failed; no push performed.'
+  fi
+fi
 
 if [[ "$push" == true ]]; then
   # Push only the chosen already-committed branch, not stash/backup refs or index/untracked files.

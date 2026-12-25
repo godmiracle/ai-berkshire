@@ -55,6 +55,42 @@ class SyncUpstreamTests(unittest.TestCase):
         return self.git(self.upwork, "rev-parse", "HEAD").strip()
     def backup_refs(self): return self.git(self.work, "for-each-ref", "--format=%(refname)", "refs/backup/sync-upstream/").splitlines()
 
+    def prepare_installer_fixture(self, result=0):
+        for name in ("install-codex-skills.py", "sync-codex-skills.py", "sync-codex-prompts.py"):
+            (self.work / "scripts" / name).write_text("# fixture\n")
+        (self.work / "scripts/install-codex-skills.sh").write_text(
+            'printf "installed %s\\n" "$*" > installed-marker\nexit ' + str(result) + "\n")
+        self.git(self.work, "add", "scripts")
+        self.git(self.work, "commit", "-m", "reviewed synthetic installer")
+
+    def test_install_then_push_and_fetch_only_rejected(self):
+        self.prepare_installer_fixture()
+        self.upstream_change()
+        run = self.sync("--fetch-only", "--install-skills", check=False)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertFalse((self.work / "installed-marker").exists())
+        self.sync("--push", "--install-skills", "--skill-backup-dir", str(self.root / "skillbackup"))
+        self.assertIn(str(self.root / "skillbackup"), (self.work / "installed-marker").read_text())
+        self.assertEqual(self.git(self.origin, "rev-parse", "main"), self.git(self.work, "rev-parse", "HEAD"))
+
+    def test_install_failure_prevents_push(self):
+        self.prepare_installer_fixture(result=7)
+        self.upstream_change()
+        run = self.sync("--push", "--install-skills", check=False)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("no push", run.stderr)
+        self.assertEqual(self.git(self.origin, "rev-parse", "main").strip(), self.initial_origin)
+
+    def test_incoming_generator_change_refuses_merge_install(self):
+        self.prepare_installer_fixture()
+        self.upstream_change("scripts/sync-codex-skills.py", "# unreviewed")
+        before = self.git(self.work, "rev-parse", "HEAD")
+        run = self.sync("--install-skills", check=False)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("manual review", run.stderr)
+        self.assertEqual(self.git(self.work, "rev-parse", "HEAD"), before)
+        self.assertFalse((self.work / "installed-marker").exists())
+
     def test_clean_merge_keeps_both_histories_and_repeat_is_noop(self):
         self.write(self.work, "own.txt", "fork fixture\n"); self.git(self.work, "add", "own.txt"); self.git(self.work, "commit", "-m", "own fixture")
         own = self.git(self.work, "rev-parse", "HEAD").strip(); upstream = self.upstream_change()
